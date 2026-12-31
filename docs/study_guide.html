@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jason presentation prep</title>
+<meta name="claude:search" content="A revision guide for presenting an STM32-based proactive room assistant: hardware, firmware, UART/I2C/SPI, and the AI architecture. It has a system diagram, a demo plan, wiring for a DC motor fan and a WiZ smart bulb, a verdict on running an LLM on the microcontroller, and a searchable bank of likely examiner questions with model answers. Dark navy study sheet with collapsible Q&A cards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a2540;--bg2:#0e2f50;--line:#24496f;--ink:#f3f7fb;--mute:#a9c1d8;--sky:#8fd3ff;--pink:#ff5c8a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font:14px "JetBrains Mono",Consolas,monospace;color:var(--sky)}
+html{scroll-padding-top:72px}
+a{color:var(--sky)}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+header{padding:40px 0 8px}
+h1{font-weight:300;font-size:clamp(34px,5.5vw,52px);line-height:1.05;margin:0 0 14px}
+h2{font-weight:300;font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 16px}
+h3{font-size:19px;margin:26px 0 8px;color:var(--sky);font-weight:600}
+p,li{max-width:72ch}
+.lead{font-size:19px;color:var(--mute);max-width:64ch}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .w{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+nav a{flex:none;padding:8px 12px;border-radius:999px;text-decoration:none;color:var(--ink);font-size:15px}
+nav a:hover,nav a:focus-visible{background:var(--bg2);outline:2px solid var(--sky)}
+@media(max-width:900px){nav{position:static}}
+section{padding:46px 0;border-top:1px solid var(--line)}
+section:nth-of-type(even){background:var(--bg2)}
+.fig{margin:22px 0 8px;background:#071b30;border:1px solid var(--line);border-radius:10px;padding:12px}
+.fig svg{display:block;width:100%;height:auto}
+.verdict{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin:20px 0}
+.verdict div{border:1px solid var(--line);border-radius:10px;padding:16px;background:rgba(255,255,255,.02)}
+.verdict b{display:block;font-size:30px;font-weight:300;color:var(--sky);line-height:1.1}
+.verdict b.no{color:var(--pink)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:600}
+.bars div{display:grid;grid-template-columns:11em minmax(0,1fr) 7em;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.bars i{display:block;height:14px;border-radius:3px;background:var(--sky)}
+.bars i.p{background:var(--pink)}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;position:relative;padding:0 0 14px 44px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--sky);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:15px}
+.warn{border-left:3px solid var(--pink);padding:8px 14px;background:rgba(255,92,138,.08);margin:14px 0}
+pre{background:#071b30;border:1px solid var(--line);border-radius:8px;padding:12px;font-size:13.5px;line-height:1.45}
+pre code{color:var(--ink)}
+.qa-tools{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.qa-tools input{flex:1 1 260px;font:16px inherit;font-family:inherit;padding:11px 14px;border-radius:8px;border:1px solid var(--line);background:#071b30;color:var(--ink)}
+.qa-tools button{font:15px inherit;font-family:inherit;padding:10px 14px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.qa-tools button[aria-pressed=true]{background:var(--sky);color:var(--bg);border-color:var(--sky)}
+.qa-tools input:focus-visible,.qa-tools button:focus-visible,summary:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+details{border:1px solid var(--line);border-radius:10px;margin:8px 0;background:rgba(255,255,255,.02)}
+summary{cursor:pointer;padding:13px 16px;font-weight:600;list-style:none;display:flex;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary span{flex:none;font-size:13px;font-weight:400;color:var(--bg);background:var(--mute);border-radius:999px;padding:1px 9px;height:fit-content;margin-top:2px}
+details[open] summary{color:var(--sky)}
+details .a{padding:0 16px 14px}
+details .a p{margin:6px 0}
+.count{color:var(--mute);font-size:14px}
+footer{padding:30px 0 50px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:600px){table{font-size:13px}.bars div{grid-template-columns:7.5em minmax(0,1fr) 5.5em;font-size:13px}}
+</style>
+</head>
+<body>
+<header class="w">
+  <h1>Jason: how it works, and how to answer anything about it</h1>
+  <p class="lead">A room assistant that starts the conversation. The STM32 senses the room and drives the hardware; the PC listens, thinks with a local language model and speaks. Everything below is what you need for the presentation, with model answers at the end.</p>
+  <div class="fig" role="img" aria-label="System diagram: sensors and actuators on the STM32, UART link to the PC, PC runs proactive engine, LLM, memory, search and audio, and controls the WiZ bulb over Wi-Fi">
+  <svg viewBox="0 0 1000 380" font-family="Hanken Grotesk,sans-serif" font-size="14">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#8fd3ff"/></marker></defs>
+    <rect x="10" y="20" width="330" height="340" rx="12" fill="#0e2f50" stroke="#24496f"/>
+    <text x="28" y="48" fill="#f3f7fb" font-size="17" font-weight="600">STM32 Nucleo-F439ZI</text>
+    <text x="28" y="68" fill="#a9c1d8" font-size="13">Cortex-M4F · 168 MHz · 256 KB RAM · 2 MB flash</text>
+    <g fill="#f3f7fb">
+      <text x="28" y="104">DHT11 temp/humidity · PF12</text>
+      <text x="28" y="128">MQ gas sensor · PA0 · ADC</text>
+      <text x="28" y="152">LDR light sensor · PA3 · ADC</text>
+    </g>
+    <line x1="28" y1="170" x2="322" y2="170" stroke="#24496f"/>
+    <g fill="#f3f7fb">
+      <text x="28" y="196">DC motor fan · PB7 → transistor</text>
+      <text x="28" y="220">Light pin · PB0</text>
+      <text x="28" y="244">Vent servo · PE9 · PWM 50 Hz</text>
+    </g>
+    <line x1="28" y1="262" x2="322" y2="262" stroke="#24496f"/>
+    <text x="28" y="288" fill="#8fd3ff">Firmware: scheduler, DHT11 driver,</text>
+    <text x="28" y="308" fill="#8fd3ff">ADC sampling, JSON parser, DMA RX</text>
+    <text x="28" y="336" fill="#a9c1d8" font-size="13">clamps every command again</text>
+
+    <line x1="340" y1="150" x2="420" y2="150" stroke="#8fd3ff" stroke-width="2" marker-end="url(#ar)"/>
+    <line x1="420" y1="186" x2="340" y2="186" stroke="#ff5c8a" stroke-width="2" marker-end="url(#ar)"/>
+    <text x="345" y="140" fill="#8fd3ff" font-size="12.5">telemetry 1 Hz</text>
+    <text x="345" y="206" fill="#ff5c8a" font-size="12.5">commands</text>
+    <text x="352" y="232" fill="#a9c1d8" font-size="12">UART 115200</text>
+    <text x="352" y="248" fill="#a9c1d8" font-size="12">via USB</text>
+
+    <rect x="420" y="20" width="420" height="340" rx="12" fill="#0e2f50" stroke="#24496f"/>
+    <text x="438" y="48" fill="#f3f7fb" font-size="17" font-weight="600">PC (Python, asyncio)</text>
+    <g fill="#071b30" stroke="#24496f">
+      <rect x="438" y="66" width="384" height="44" rx="8"/>
+      <rect x="438" y="120" width="186" height="66" rx="8"/>
+      <rect x="636" y="120" width="186" height="66" rx="8"/>
+      <rect x="438" y="196" width="384" height="44" rx="8"/>
+      <rect x="438" y="250" width="384" height="44" rx="8"/>
+      <rect x="438" y="304" width="384" height="44" rx="8"/>
+    </g>
+    <text x="452" y="93" fill="#f3f7fb">Proactive engine: thresholds, hysteresis, cooldown</text>
+    <text x="452" y="146" fill="#f3f7fb">Guardrails + rules</text>
+    <text x="452" y="168" fill="#a9c1d8" font-size="12.5">device commands, readings</text>
+    <text x="650" y="146" fill="#f3f7fb">qwen3.5:2b LLM</text>
+    <text x="650" y="168" fill="#a9c1d8" font-size="12.5">Ollama, on CPU</text>
+    <text x="452" y="223" fill="#f3f7fb">Habit memory (RAG): SQLite + vectors</text>
+    <text x="452" y="277" fill="#f3f7fb">Web search: dated news, several engines</text>
+    <text x="452" y="331" fill="#f3f7fb">Mic → VAD → Whisper → "Jason" → TTS → speaker</text>
+
+    <line x1="840" y1="150" x2="900" y2="150" stroke="#8fd3ff" stroke-width="2" marker-end="url(#ar)"/>
+    <text x="846" y="140" fill="#a9c1d8" font-size="12">Wi-Fi UDP</text>
+    <circle cx="945" cy="140" r="34" fill="#ffd66b" opacity=".9"/>
+    <rect x="930" y="174" width="30" height="20" rx="4" fill="#a9c1d8"/>
+    <text x="905" y="222" fill="#f3f7fb">WiZ bulb</text>
+    <text x="905" y="240" fill="#a9c1d8" font-size="12">port 38899</text>
+  </svg>
+  </div>
+</header>
+
+<nav aria-label="Sections"><div class="w">
+  <a href="#pitch">The pitch</a><a href="#demo">Demo plan</a><a href="#hardware">Hardware</a><a href="#motor">DC motor</a><a href="#bulb">Smart bulb</a><a href="#firmware">STM32 code</a><a href="#protocols">UART, I2C, SPI</a><a href="#ai">AI architecture</a><a href="#llm-mcu">LLM on the STM32?</a><a href="#qa">Q&amp;A bank</a>
+</div></nav>
+
+<section id="pitch"><div class="w">
+  <h2>The 30-second pitch</h2>
+  <p>Most voice assistants wait for a command. Jason watches the room and speaks first: <em>"The air is getting stuffy. Want me to turn on the fan?"</em> You answer in a normal sentence that includes "Jason", and it acts. It remembers whether you said yes or no in similar situations, so it stops suggesting things you always refuse.</p>
+  <p>The split of work is the key design idea: the <b>STM32 does the real-time, safety-critical part</b> (timing-sensitive sensor reads, PWM, clamping every command). The <b>PC does the heavy AI</b> (speech recognition, the language model, memory, search). They talk over <b>UART</b> using one line of JSON per message.</p>
+  <h3>Three sentences to remember</h3>
+  <ol>
+    <li>The language model is advisory only: it never writes to the board. Every command passes a whitelist on the PC and is clamped again in the firmware.</li>
+    <li>Wherever a 2-billion-parameter model is unreliable, rules answer instead: device commands, sensor readings, yes/no replies and sports fixtures.</li>
+    <li>It's proactive without nagging: hysteresis, a dwell time, a cooldown that doubles after each "no", and memory of past answers.</li>
+  </ol>
+</div></section>
+
+<section id="demo"><div class="w">
+  <h2>Demo plan</h2>
+  <div class="grid2">
+  <div>
+  <h3>Before the presentation</h3>
+  <ol class="steps">
+    <li>Power the MQ sensor for at least 10 minutes before demoing; its heater needs to warm up or readings drift.</li>
+    <li>Same Wi-Fi for the laptop and the bulb. Run <code>python smart_bulb.py discover</code>; it should list the bulb (the IP is found automatically; it will differ on each network, which is why <code>--bulb auto</code> discovers it).</li>
+    <li>Close any serial monitor, then start Jason: <code>.\run_jason.ps1</code> (it already passes <code>--bulb auto</code>).</li>
+    <li>Watch the <code>📟 board:</code> log line for the gas value in normal air. You need it for the threshold (see the hardware section).</li>
+  </ol>
+  </div>
+  <div>
+  <h3>Live, in front of the panel</h3>
+  <ol class="steps">
+    <li><b>Ask a reading:</b> "Jason, what's the temperature in here?" (answered straight from the board, no LLM).</li>
+    <li><b>Direct command:</b> "Jason, turn the light on" → the WiZ bulb turns on. "Turn the light off Jason" → off.</li>
+    <li><b>Proactive:</b> hold hand sanitiser or an unlit lighter near the MQ sensor for a few seconds. Air quality rises, Jason says the air is stuffy and offers the fan. Say "yes Jason" → the DC motor spins.</li>
+    <li><b>Memory:</b> show the <code>🧠 logged accepted</code> line: that decision now shapes future suggestions.</li>
+    <li><b>Knowledge:</b> "Jason, will it rain tomorrow?" (web search). Optional: it takes 3–8 s.</li>
+  </ol>
+  </div>
+  </div>
+  <div class="warn"><b>Backup plan:</b> if the board or Wi-Fi fails, run <code>python main.py --mock --text</code>. A simulated board drives the same software, so you can still show the whole AI flow by typing.</div>
+</div></section>
+
+<section id="hardware"><div class="w">
+  <h2>Hardware</h2>
+  <div class="scroll"><table>
+    <tr><th>Part</th><th>Pin / interface</th><th>What to say about it</th></tr>
+    <tr><td>Nucleo-F439ZI</td><td>USB to PC (ST-LINK)</td><td>Cortex-M4 with FPU at 168 MHz, 2 MB flash, 192 KB SRAM + 64 KB CCM RAM. The on-board ST-LINK gives programming (SWD) and a virtual serial port over one USB cable.</td></tr>
+    <tr><td>DHT11</td><td>PF12, single-wire digital</td><td>Temperature ±2 °C, humidity ±5 % RH, one reading per second at most. Proprietary one-wire protocol (not I2C, not Dallas 1-Wire) with a checksum byte.</td></tr>
+    <tr><td>MQ gas sensor</td><td>PA0, ADC1 channel 0</td><td>Heater + metal-oxide element whose resistance falls with gas. Analog output is 0–5 V, so a <b>10 kΩ / 20 kΩ divider</b> scales it to 0–3.33 V for the 3.3 V ADC.</td></tr>
+    <tr><td>LDR module</td><td>PA3, ADC1 channel 3</td><td>Light-dependent resistor in a divider; voltage tracks brightness. Powered from 3.3 V so no divider needed.</td></tr>
+    <tr><td>DC motor (fan)</td><td>PB7 → transistor/driver</td><td>On/off through a transistor or driver module; never straight from the pin (see next section).</td></tr>
+    <tr><td>WiZ smart bulb</td><td>PC, Wi-Fi UDP</td><td>Mirrors the light command. Controlled by the PC, not the STM32 (the Nucleo has no Wi-Fi).</td></tr>
+    <tr><td>SG90 servo (vent)</td><td>PE9, TIM1 CH1 PWM</td><td>50 Hz, 1–2 ms pulse = 0–180°. Supported in firmware; not fitted yet.</td></tr>
+  </table></div>
+  <h3>ADC numbers you may be asked</h3>
+  <p>12-bit ADC: 0–4095 for 0–3.3 V, so one step is about <b>0.8 mV</b>. Each reading is the average of 8 samples (oversampling) taken every 200 ms, which cuts noise. The PC smooths again with an exponential moving average and maps raw counts to 0–100 indices with calibration points (gas: 400 = clean, 2500 = very bad). The "stuffy" trigger fires at air quality 60, which is a raw value of about <b>1660</b>; it re-arms below 45 (about 1350). Adjust <code>gas_clean</code>/<code>gas_bad</code> in <code>proactive_engine.py</code> to your sensor's real readings on the day.</p>
+</div></section>
+
+<section id="motor"><div class="w">
+  <h2>Wiring the DC motor as the fan</h2>
+  <p>A GPIO pin gives 3.3 V and only a few milliamps; a small DC motor draws 100–500 mA and kicks back voltage spikes when it switches off. So the pin only switches a transistor, and the motor gets its own power.</p>
+  <div class="grid2">
+  <div>
+  <h3>Option A: one transistor (simplest)</h3>
+  <div class="fig" role="img" aria-label="PB7 through 1 kilo-ohm resistor to NPN transistor base; motor between 5 V and collector; diode across motor; emitter to ground">
+  <svg viewBox="0 0 420 260" font-family="Hanken Grotesk,sans-serif" font-size="14" fill="none" stroke="#8fd3ff" stroke-width="2">
+    <text x="20" y="150" fill="#f3f7fb" stroke="none">PB7</text>
+    <path d="M55 145H90"/><rect x="90" y="137" width="50" height="16" rx="3"/><text x="92" y="128" fill="#a9c1d8" stroke="none" font-size="12.5">1 kΩ</text>
+    <path d="M140 145H190"/><path d="M190 120V170"/><path d="M190 132L225 110M190 158L225 180"/><path d="M216 174L225 180L219 170" fill="#8fd3ff"/>
+    <text x="238" y="150" fill="#a9c1d8" stroke="none" font-size="12.5">NPN (2N2222/TIP120)</text>
+    <path d="M225 180V225"/><path d="M205 225H245"/><text x="250" y="230" fill="#f3f7fb" stroke="none">GND (shared)</text>
+    <path d="M225 110V95"/><circle cx="225" cy="70" r="24"/><text x="214" y="75" fill="#f3f7fb" stroke="none">M</text>
+    <path d="M225 46V20"/><text x="235" y="24" fill="#f3f7fb" stroke="none">+5 V (motor supply)</text>
+    <path d="M285 46V95" stroke="#ff5c8a"/><path d="M225 40H285M225 100H285" stroke="#ff5c8a"/><path d="M275 64H295L285 78Z" stroke="#ff5c8a"/><path d="M275 78H295" stroke="#ff5c8a"/>
+    <text x="300" y="75" fill="#ff5c8a" stroke="none" font-size="12.5">1N4007 diode,</text>
+    <text x="300" y="91" fill="#ff5c8a" stroke="none" font-size="12.5">stripe to +5 V</text>
+  </svg>
+  </div>
+  <ul>
+    <li><b>PB7 → 1 kΩ → base</b> of the NPN (or the gate of a logic-level MOSFET such as IRLZ44N, with a 220 Ω series and 10 kΩ to GND).</li>
+    <li><b>Motor</b> between +5 V and the collector. <b>Emitter → GND.</b></li>
+    <li><b>Flyback diode</b> across the motor, stripe (cathode) to +5 V: it absorbs the voltage spike when the motor stops.</li>
+    <li><b>Common ground</b> between motor supply and Nucleo GND. A small motor can use the Nucleo's 5 V pin; a bigger one needs a separate supply or battery.</li>
+  </ul>
+  </div>
+  <div>
+  <h3>Option B: a driver module (L298N / L9110S)</h3>
+  <ul>
+    <li><b>IN1 → PB7</b>, <b>IN2 → GND</b>, ENA jumper fitted (full speed).</li>
+    <li>Motor to OUT1/OUT2. Module supply to 5–12 V, and <b>module GND to Nucleo GND</b>.</li>
+    <li>The module has the transistors and diodes built in, and can reverse direction later.</li>
+  </ul>
+  <h3>Software: nothing to change</h3>
+  <p>PB7 is already the fan pin. When you say yes to the fan, the PC sends <code>{"cmd":"set","fan":1}</code>, the firmware sets PB7 high, and the motor spins. The blue LED LD2 is on the same pin, so it lights too, which is handy to show.</p>
+  <p class="warn">Possible question: "Why not PWM speed control?" Answer: the hardware can (TIM4 channel 2 is on PB7), but on/off matches the yes/no conversation. Adding speed is a firmware change of a few lines plus a "fan speed" field in the protocol.</p>
+  </div>
+  </div>
+</div></section>
+
+<section id="bulb"><div class="w">
+  <h2>The WiZ smart bulb</h2>
+  <p>WiZ bulbs have a <b>local control API</b>: they listen on <b>UDP port 38899</b> on your Wi-Fi and accept small JSON messages. No cloud account, no Alexa change, and the WiZ app keeps working. The one setting needed, <em>Settings → Security → Allow local communication</em>, was already on: Jason found the bulb and switched it off and on during testing.</p>
+<pre><code>{"method":"setPilot","params":{"state":true,"dimming":100}}   → on
+{"method":"setPilot","params":{"state":false}}                 → off
+{"method":"getPilot","params":{}}                              → state (broadcast = discovery)</code></pre>
+  <ul>
+    <li><b>Where it plugs in:</b> <code>host/smart_bulb.py</code>. In <code>main.py</code>, whenever a command contains <code>light</code>, the board's PB0 pin is set (the source of truth in telemetry) and the bulb mirrors it. At start-up the bulb is set to match the board, so the two never disagree.</li>
+    <li><b>Why UDP:</b> tiny, connectionless messages on a local network. UDP doesn't guarantee delivery, so the code retries up to three times and waits for the bulb's <code>"success":true</code> reply.</li>
+    <li><b>Why the PC controls it, not the STM32:</b> the F439 has no Wi-Fi. An ESP32 or ESP-01 on a UART could do it, but the PC is already on the network.</li>
+    <li><b>Security answer:</b> local control means anyone on the same Wi-Fi could switch the bulb; that's the trade-off of WiZ's local API, which is why it's an opt-in setting.</li>
+  </ul>
+</div></section>
+
+<section id="firmware"><div class="w">
+  <h2>The STM32 code</h2>
+  <p>Written in C with ST's HAL, built with CMake + Ninja and the Arm GCC toolchain, flashed by copying the .bin onto the ST-LINK's USB drive. 15.6 KB of the 2 MB flash.</p>
+  <div class="grid2">
+  <div>
+  <h3>Structure: a non-blocking super-loop</h3>
+  <p>No RTOS. The main loop checks the millisecond tick and runs each job when its time comes, so nothing blocks anything else:</p>
+  <div class="bars">
+    <div><span>ADC sample</span><i style="width:10%"></i><span>every 200 ms</span></div>
+    <div><span>Telemetry out</span><i style="width:50%"></i><span>every 1000 ms</span></div>
+    <div><span>DHT11 read</span><i style="width:100%"></i><span>every 2000 ms</span></div>
+    <div><span>Command poll</span><i class="p" style="width:2%"></i><span>every loop</span></div>
+  </div>
+  <h3>Clock and timers</h3>
+  <ul>
+    <li>8 MHz from the ST-LINK (HSE bypass) → PLL → <b>168 MHz</b>.</li>
+    <li><b>TIM6</b>: 84 MHz ÷ (83+1) = 1 MHz, a 1 µs counter for DHT11 bit timing.</li>
+    <li><b>TIM1</b> (servo): 168 MHz ÷ (167+1) = 1 MHz; ARR 19999 → 20 ms period = 50 Hz; compare value 1000–2000 = pulse width in µs.</li>
+  </ul>
+  </div>
+  <div>
+  <h3>DHT11 driver</h3>
+  <ol>
+    <li>Pull the line low for 18 ms (start signal), release.</li>
+    <li>Sensor answers 80 µs low, 80 µs high.</li>
+    <li>40 bits follow. Each starts with 50 µs low; a high of ~27 µs is a 0, ~70 µs is a 1. We measure the high time with TIM6.</li>
+    <li>Bytes: humidity int, humidity decimal, temp int, temp decimal, <b>checksum</b> = sum of the first four. Bad checksum → reading rejected (error code 3).</li>
+  </ol>
+  <p>Interrupts are disabled only during the ~4 ms read, because an interrupt mid-bit would corrupt the timing.</p>
+  <h3>Why DMA for UART receive</h3>
+  <p>While interrupts are off for the DHT11, a normal interrupt-driven UART would lose incoming bytes. DMA copies each byte into a 256-byte circular buffer in hardware, interrupts or not; the main loop reads up to the DMA's position counter (NDTR). Nothing is lost.</p>
+  <h3>JSON parser</h3>
+  <p>Written for the MCU: no malloc, no recursion, fixed buffers, flat objects only. Unknown keys are ignored, values are range-checked (servo clamped 0–180), and malformed lines get <code>{"type":"error","msg":"bad json"}</code>.</p>
+  </div>
+  </div>
+</div></section>
+
+<section id="protocols"><div class="w">
+  <h2>UART, I2C, SPI (and what we actually use)</h2>
+  <p class="warn"><b>Be upfront:</b> this project uses <b>UART</b> for the board-to-PC link. It does <b>not</b> use I2C or SPI today: the DHT11 has its own single-wire protocol and the MQ and LDR are analog. Say that plainly, then show you know where each would fit. Examiners respect that more than a stretched claim.</p>
+  <div class="scroll"><table>
+    <tr><th></th><th>UART</th><th>I2C</th><th>SPI</th></tr>
+    <tr><td>Wires</td><td>TX, RX (+GND)</td><td>SDA, SCL (+GND)</td><td>SCK, MOSI, MISO, CS per device</td></tr>
+    <tr><td>Clock</td><td>None: both sides agree on a baud rate (asynchronous)</td><td>Shared clock from the master (synchronous)</td><td>Shared clock from the master (synchronous)</td></tr>
+    <tr><td>Devices</td><td>Point-to-point, 2 devices</td><td>Many on one bus, 7-bit addresses</td><td>Many, one chip-select line each</td></tr>
+    <tr><td>Duplex</td><td>Full</td><td>Half</td><td>Full</td></tr>
+    <tr><td>Typical speed</td><td>9600 baud – a few Mbaud</td><td>100 kHz / 400 kHz / 1 MHz+</td><td>Tens of MHz</td></tr>
+    <tr><td>Extras</td><td>Start/stop bits, optional parity</td><td>ACK per byte, pull-ups required (open-drain)</td><td>No ACK, no addressing, simplest and fastest</td></tr>
+    <tr><td>In Jason</td><td><b>USART3, 115200 8N1, to PC via ST-LINK</b></td><td>Would suit a BME280/SHT31 sensor or an OLED display</td><td>Would suit an SD card logger or a TFT display</td></tr>
+  </table></div>
+  <h3>Our UART link in detail</h3>
+  <ul>
+    <li><b>USART3 on PD8 (TX) / PD9 (RX)</b>, which the Nucleo wires to the ST-LINK. The ST-LINK turns it into a USB virtual COM port (COM3 on Windows, /dev/ttyACM0 on Linux).</li>
+    <li><b>115200 baud, 8N1</b>: 8 data bits, no parity, 1 stop bit → 10 bits per byte → 11,520 bytes/s. A ~150-byte telemetry line takes about 13 ms, so 1 Hz uses about 1.3 % of the link.</li>
+    <li><b>Framing:</b> one JSON object per line, ended by <code>\n</code>. Human-readable, easy to debug in any serial terminal, and self-resynchronising: after garbage, the next newline restarts parsing.</li>
+    <li><b>Messages:</b> telemetry from the board every second; <code>set</code>, <code>get</code>, <code>ping</code> from the PC; <code>ack</code> or <code>error</code> back.</li>
+  </ul>
+  <h3>Other links worth naming</h3>
+  <ul>
+    <li><b>SWD</b> (Serial Wire Debug): how the ST-LINK programs and debugs the chip.</li>
+    <li><b>DHT11 single-wire</b>: timing-encoded bits on one open-drain line.</li>
+    <li><b>ADC</b>: analog inputs, not a protocol, but part of the sensor interface.</li>
+    <li><b>UDP over Wi-Fi</b>: PC → WiZ bulb. <b>HTTP</b>: Python → Ollama LLM server on localhost.</li>
+  </ul>
+  <h3>Why UART JSON instead of a binary protocol?</h3>
+  <p>Readability and debuggability during development, and bandwidth isn't a constraint (1.3 % used). A binary frame with a CRC would be smaller and more robust against bit errors; over a short USB-backed link the error rate is negligible, and the parser rejects anything malformed.</p>
+</div></section>
+
+<section id="ai"><div class="w">
+  <h2>The AI architecture</h2>
+  <h3>The path of one spoken sentence</h3>
+  <ol class="steps">
+    <li><b>Microphone</b> (Fifine K688 or the laptop mic) captured at 48 kHz and resampled to 16 kHz.</li>
+    <li><b>VAD</b> (WebRTC voice activity detection) cuts out the parts with speech.</li>
+    <li><b>Whisper</b> (faster-whisper base.en, int8 on CPU) turns speech into text.</li>
+    <li><b>Wake word in text:</b> only sentences containing "Jason" anywhere are used, so "turn it off, Jason" works.</li>
+    <li><b>Router:</b> rules first. Device command → parsed directly. Temperature question → read from the board. Sports fixture → dated news. Factual question → web search, then the LLM. Otherwise → the LLM.</li>
+    <li><b>LLM</b> (qwen3.5:2b on Ollama) returns one JSON object: action, commands, speech.</li>
+    <li><b>Guardrails</b> remove any device the user didn't name, values outside the whitelist, and invented numbers.</li>
+    <li><b>Text-to-speech</b> speaks the answer; the command goes over UART (and to the bulb).</li>
+  </ol>
+  <div class="grid2">
+  <div>
+  <h3>The proactive loop</h3>
+  <ul>
+    <li><b>Normalise</b> raw sensor counts into 0–100 indices, smoothed.</li>
+    <li><b>Conditions with hysteresis:</b> e.g. "hot" starts at 28 °C and only clears below 26.5 °C, so it doesn't flicker around one value. It must also hold for 10 s (dwell).</li>
+    <li><b>Cooldown:</b> after "no", wait 5 min, then 10, 20… up to 1 h.</li>
+    <li><b>Confirmation state machine:</b> one suggestion at a time; waits 20 s for a reply.</li>
+  </ul>
+  <h3>Habit memory (RAG)</h3>
+  <p>Every suggestion and answer is stored in SQLite with the sensor values and time of day. Before suggesting, Jason retrieves the most similar past situations (a vector of temperature, humidity, air, darkness, time of day on a circle, weekday/weekend) and computes a distance-weighted acceptance rate. That goes into the prompt; if you've refused at least 3 times and accept under 20 %, it stays quiet <em>without calling the LLM at all</em>.</p>
+  </div>
+  <div>
+  <h3>Why a 2B model, and how we cope with its limits</h3>
+  <p>The target laptop has an i5-7th gen and 8 GB RAM, no GPU. A 2B model (~2.7 GB) answers in a median 1.7 s on the development PC; larger models would be too slow on the laptop. Small models make mistakes, so:</p>
+  <ul>
+    <li>Output is forced to JSON (<code>format: json</code>), reasoning mode off for speed.</li>
+    <li>Few-shot examples in the prompt show the exact format.</li>
+    <li>Deterministic code handles anything checkable: commands, readings, yes/no, fixtures.</li>
+    <li>Today's date is in every prompt; search results are labelled by date.</li>
+    <li>An evaluation script (<code>eval_llm.py</code>) checks 15 scripted cases with exact values: <b>15/15 pass, median 1.7 s</b>.</li>
+  </ul>
+  <h3>Why "RAG" for habits and not fine-tuning?</h3>
+  <p>Retrieval works from the first decision, costs nothing to update, is explainable (you can read the retrieved rows) and runs on a laptop. Fine-tuning needs data, a GPU and retraining for every new habit.</p>
+  </div>
+  </div>
+</div></section>
+
+<section id="llm-mcu"><div class="w">
+  <h2>Can the language model run on the STM32?</h2>
+  <p><b>Short answer: not a useful one.</b> A model small enough to fit can only produce children's-story-style text; it can't follow instructions, understand a sentence about the fan or answer questions. The PC would still be needed for the microphone, speech recognition and speech output anyway.</p>
+  <div class="verdict">
+    <div><b class="no">~10,000×</b>too big: qwen3.5:2b needs about 2.7 GB; the F439 has 256 KB of RAM and 2 MB of flash.</div>
+    <div><b>260 K</b>parameters: the largest kind of language model demonstrated on microcontrollers (llama2.c "stories260K"), and only on ESP32-S3 boards with extra PSRAM; it needs about 1 MB of RAM.</div>
+    <div><b class="no">Whisper</b>(speech recognition) alone is 74 M parameters for base.en, also far beyond the chip.</div>
+  </div>
+  <h3>Memory needed vs what the chip has</h3>
+  <div class="bars">
+    <div><span>F439 RAM</span><i style="width:0.6%"></i><span>256 KB</span></div>
+    <div><span>F439 flash</span><i style="width:2%"></i><span>2 MB</span></div>
+    <div><span>Tiny 260K model</span><i class="p" style="width:1.5%"></i><span>~1 MB RAM</span></div>
+    <div><span>qwen3.5:2b</span><i class="p" style="width:100%"></i><span>~2,700 MB</span></div>
+  </div>
+  <p class="count">Bar lengths are roughly to scale against 2.7 GB; the first three are drawn slightly larger than scale so they're visible.</p>
+  <h3>What's realistic on the STM32: TinyML</h3>
+  <p>Instead of a language model, a <b>tiny classifier</b> can run on the chip with ST's X-CUBE-AI / ST Edge AI tools: for example, a small neural network that takes temperature, humidity, gas and light and outputs "suggest fan / suggest light / nothing", trained on Jason's logged decisions. That gives the board its own decision-making even with the PC off, while the PC keeps speech and conversation. ST's newest STM32N6 adds a neural accelerator (NPU), but it's aimed at vision and audio models, not language models.</p>
+  <p><b>How to say it in the presentation:</b> "We looked at running the model on the STM32. The smallest language models that run on microcontrollers have about 260 thousand parameters and only write simple stories; ours has 2 billion and needs about ten thousand times our chip's memory. The right split is edge for sensing, control and safety, PC for language. A tiny on-chip classifier is our next step for offline decisions."</p>
+  <p class="count">Sources: <a href="https://github.com/karpathy/llama2.c">karpathy/llama2.c</a>, <a href="https://github.com/jstephencorey/esp32-llm">esp32-llm (stories260K on ESP32-S3)</a>, <a href="https://circuitdigest.com/articles/running-260K-tiny-llm-on-esp32">Circuit Digest: 260K LLM on ESP32</a>, <a href="https://blog.st.com/stm32n6/">ST blog: STM32N6 NPU</a>.</p>
+</div></section>
+
+<section id="qa"><div class="w">
+  <h2>Q&amp;A bank</h2>
+  <p>Likely questions with answers you can give in your own words. Search, or filter by topic.</p>
+  <div class="qa-tools">
+    <input id="q" type="search" placeholder="Search questions and answers" aria-label="Search questions and answers">
+    <div id="tags" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+  </div>
+  <p class="count" id="n"></p>
+  <div id="list"></div>
+</div></section>
+
+<footer><div class="w">Project: jason-assistant · Firmware in <code>firmware/</code>, host in <code>host/</code>, full architecture in README.md and docs/Jason_Architecture.pdf.</div></footer>
+
+<script>
+{
+const QA=[
+["Hardware","Why did you choose the STM32F439ZI?","Plenty of headroom: Cortex-M4 with FPU at 168 MHz, 2 MB flash, 256 KB RAM, many timers, 3 ADCs and DMA. The Nucleo board has a built-in ST-LINK for programming and a USB serial port, so one cable does everything. Our firmware uses under 1 % of the flash."],
+["Hardware","Why a voltage divider on the gas sensor?","The MQ module runs on 5 V and its analog output can reach 5 V. STM32 ADC pins take at most 3.3 V (VDDA). 10 kΩ on top and 20 kΩ to ground gives 5 × 20/30 = 3.33 V at full scale, so the full sensor range fits the ADC."],
+["Hardware","How accurate is the DHT11?","±2 °C and ±5 % RH, one reading per second at most. We read it every 2 s. Every reading is checked with its checksum byte, so a bad contact makes a read fail rather than giving a wrong number. For better accuracy we'd use an SHT31 or BME280 over I2C."],
+["Hardware","How does the MQ sensor work?","A heated tin-dioxide element whose resistance drops when reducing gases (alcohol, smoke, LPG) are present. It's in a divider, so more gas means a higher voltage. It needs warm-up time and isn't selective: it gives a general 'air quality' index, not a specific gas concentration in ppm without calibration."],
+["Hardware","How do you drive the DC motor safely?","The GPIO only switches a transistor (or an L298N driver); the motor takes its current from a 5 V supply. A flyback diode across the motor absorbs the voltage spike when it turns off, and all grounds are common. A GPIO pin can only supply a few mA; a motor needs hundreds."],
+["Hardware","What's a flyback diode for?","A motor is an inductor. When the current is switched off, it tries to keep the current flowing and produces a large reverse voltage spike that can destroy the transistor. The diode gives that current a safe path to circulate until it dies away."],
+["Hardware","Why does the light also go to a smart bulb?","To show real-world control: the Nucleo has no Wi-Fi, so the PC sends the same light command to a WiZ bulb on the local network over UDP. The board's pin stays the source of truth and the bulb mirrors it."],
+["Firmware","Why no RTOS?","Three periodic jobs and a command poll fit a simple non-blocking super-loop driven by the millisecond tick. An RTOS adds stacks, context switching and complexity we don't need. If we added Wi-Fi or a display, FreeRTOS would be the next step."],
+["Firmware","How do you read the DHT11 with microsecond timing?","TIM6 runs at 1 MHz (84 MHz APB1 timer clock ÷ 84), so its counter is in microseconds. For each bit we wait for the line to go high and measure how long it stays high: about 27 µs is a 0, about 70 µs a 1. Interrupts are briefly disabled for the ~4 ms frame."],
+["Firmware","What happens to UART data while interrupts are disabled?","Nothing is lost: USART3 receive uses DMA in circular mode into a 256-byte ring buffer, which works without the CPU. The main loop reads from where it last stopped up to the DMA counter (NDTR)."],
+["Firmware","How do you generate the servo PWM?","TIM1 channel 1 on PE9. Prescaler 167 gives 1 MHz ticks from 168 MHz; auto-reload 19999 gives a 20 ms period (50 Hz). The compare value is the pulse width in µs: 1000 = 0°, 1500 = 90°, 2000 = 180°."],
+["Firmware","How is the JSON parsed on a microcontroller?","A custom parser: no dynamic memory, no recursion, fixed-size buffers, only flat key/value objects. Each value is range-checked before use. Anything malformed returns an error message instead of acting."],
+["Firmware","What if the PC sends a dangerous value?","It's caught twice. The PC's sanitize_command keeps only light, fan and servo with valid values; the firmware clamps again (servo 0–180, booleans for light and fan). The language model never writes to the serial port directly."],
+["Firmware","How did you build and flash it?","CMake + Ninja with the Arm GCC toolchain, ST's HAL and CMSIS, a startup file and a linker script for 2 MB flash / 192 KB RAM / 64 KB CCM. The .bin is copied onto the ST-LINK's USB mass-storage drive, which programs the chip."],
+["Firmware","What's the clock configuration?","HSE in bypass mode takes the 8 MHz clock from the ST-LINK; the PLL multiplies it to 168 MHz SYSCLK. APB1 runs at 42 MHz (timers at 84 MHz), APB2 at 84 MHz (timers at 168 MHz)."],
+["Protocols","Why UART for the PC link?","It's what the Nucleo already routes to the ST-LINK USB virtual COM port, so no extra hardware. It's full-duplex, point-to-point and simple. 115200 baud is far more than we need: telemetry uses about 1.3 % of the bandwidth."],
+["Protocols","What does 8N1 mean?","8 data bits, no parity, 1 stop bit. With the start bit that's 10 bits per byte, so 115200 baud carries 11,520 bytes per second."],
+["Protocols","Do you use I2C or SPI?","Not currently. The DHT11 uses its own single-wire protocol and the other sensors are analog. I2C would be the choice for adding digital sensors like a BME280 or an OLED display (two wires, many devices by address). SPI would suit an SD card logger or a fast display (fastest, full duplex, one chip-select per device)."],
+["Protocols","Compare UART, I2C and SPI in one sentence each.","UART: asynchronous, two wires, point-to-point, agree on baud rate. I2C: synchronous, two wires with pull-ups, many devices addressed on one bus, acknowledgements, moderate speed. SPI: synchronous, four wires, chip-select per device, fastest and full duplex, no acknowledgements."],
+["Protocols","Why does I2C need pull-up resistors?","Its lines are open-drain: devices can only pull the line low. The pull-ups bring it high when nobody is pulling, which allows several devices to share the bus safely and enables clock stretching and arbitration."],
+["Protocols","Is the DHT11 an I2C or 1-Wire device?","Neither. It uses a proprietary single-wire protocol where bit values are encoded in the length of high pulses. It's not addressable like Dallas 1-Wire and not I2C."],
+["Protocols","Why JSON over UART and not binary?","Readable and easy to debug with any serial terminal; each line is self-contained, so the parser resynchronises at the next newline after an error. Bandwidth isn't a constraint. A binary frame with a CRC would be more compact and robust, which is a possible improvement."],
+["Protocols","How does the PC talk to the bulb?","UDP datagrams with JSON to port 38899 on the bulb's IP. Discovery is a broadcast getPilot that every WiZ bulb answers. Because UDP doesn't guarantee delivery, we retry up to three times until the bulb replies success."],
+["Protocols","How does Python talk to the language model?","Over HTTP on localhost to the Ollama server's /api/chat endpoint, asking for JSON output. Everything stays on the laptop."],
+["AI","What does the language model actually do?","It writes natural-sounding suggestions and answers, interprets open-ended replies, and answers general questions using search results. Everything checkable (commands, readings, yes/no) is handled by code; the model never directly controls hardware."],
+["AI","Why qwen3.5:2b?","It fits the target laptop (8 GB RAM, i5-7th gen, no GPU) at about 2.7 GB and answers in roughly 1–2 s, supports JSON output, and runs locally through Ollama, so it's private and works offline except for web search."],
+["AI","Why not use ChatGPT or another cloud API?","Privacy (room data and voice stay on the laptop), no cost per request, no internet dependency for the core functions, and lower latency. The code also supports any OpenAI-compatible server if we wanted one."],
+["AI","What is RAG in your project?","Retrieval-augmented generation: before asking the model for a suggestion, we retrieve the most similar past situations from memory (SQLite + vector search) and include them, with the acceptance rate, in the prompt. The model's suggestion is then informed by the user's habits."],
+["AI","How do you stop Jason from nagging?","Hysteresis (separate on and off thresholds), a dwell time before a trigger counts, a cooldown that doubles after each refusal, only one suggestion at a time, and memory: if you've said no at least 3 times in similar situations, it doesn't ask at all."],
+["AI","How does the wake word work?","Instead of a separate wake-word model, Whisper transcribes every speech segment and we only act on sentences containing 'Jason' (including common mis-hearings). That lets 'Jason' appear anywhere in the sentence. A bare 'Jason' opens an 8-second listening window."],
+["AI","What is VAD and why use it?","Voice activity detection finds the parts of the audio that contain speech, so Whisper only runs on those segments instead of continuously. That saves a lot of CPU and gives natural sentence boundaries."],
+["AI","How do you handle hallucinations?","Rules for anything verifiable; JSON-only output; guardrails that drop devices the user didn't mention and remove invented numbers; today's date in every prompt; dated, labelled search results; and an instruction to say 'I'm not sure' rather than guess. We measure it with a 15-case evaluation script."],
+["AI","How does web search work?","Factual questions are searched before the model is called (small models often forget to ask for a search). Time-sensitive questions use dated news from the last week; otherwise several engines are tried in turn because free search engines rate-limit randomly. Results go into the prompt."],
+["AI","How did you test the AI?","eval_llm.py runs scripted cases for suggestions, confirmations and chat, and checks exact commands and values, not just whether it replied. 15/15 pass with a median of 1.7 s. A live mode forces every trigger on real sensor readings."],
+["AI","What happens if the sensor fails?","The firmware reports dht_ok and an error code. The PC treats the reading as unknown (null), tells the model not to guess, logs the failure, and answers 'the sensor isn't giving readings' if asked."],
+["AI","Could the LLM run on the STM32?","Not usefully: our model needs about 2.7 GB, the chip has 256 KB RAM and 2 MB flash. The largest language models shown on microcontrollers have about 260 thousand parameters and only write simple stories. A tiny on-chip classifier (X-CUBE-AI) for offline decisions is the realistic edge-AI step."],
+["AI","What would you improve next?","Wire and calibrate gas and light, add PWM fan speed, an on-chip TinyML classifier for offline decisions, an I2C sensor (BME280) for better accuracy, an ESP32 for Wi-Fi on the board, and generating spoken suggestions directly from the final commands so speech always matches action."],
+["System","What's the latency from speech to action?","Roughly: speech segment end → Whisper about 1 s → rules instantly or the LLM about 1–2 s → command over UART in milliseconds. Web-search answers take 3–8 s."],
+["System","Why split the work between STM32 and PC?","Each does what it's good at. The MCU gives deterministic microsecond timing, PWM, low power and a hardware safety layer. The PC has the memory and compute for speech recognition and a language model. The UART link keeps the boundary simple and testable."],
+["System","What are the project's limitations?","The 2B model can still misread facts in open-ended answers; free web search is inconsistent; the DHT11 is low accuracy; gas readings need calibration and warm-up; and the PC is required for voice and AI."],
+["System","How would this scale to multiple rooms?","One board per room, each over UART to a small hub (or via Wi-Fi with an ESP32), with telemetry tagged by room. The engine and memory would keep per-room conditions and habits."],
+];
+const tags=["All",...new Set(QA.map(r=>r[0]))];let cur="All";
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const q=document.getElementById("q"),list=document.getElementById("list"),n=document.getElementById("n"),tg=document.getElementById("tags");
+tg.innerHTML=tags.map(t=>`<button type="button" data-t="${t}" aria-pressed="${t===cur}">${t}</button>`).join("");
+const draw=()=>{const s=q.value.trim().toLowerCase();
+  const rows=QA.filter(r=>(cur==="All"||r[0]===cur)&&(!s||(r[1]+" "+r[2]).toLowerCase().includes(s)));
+  n.textContent=rows.length+" of "+QA.length+" questions";
+  list.innerHTML=rows.map(r=>`<details><summary><span>${esc(r[0])}</span>${esc(r[1])}</summary><div class="a"><p>${esc(r[2])}</p></div></details>`).join("");};
+tg.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cur=b.dataset.t;
+  for(const x of tg.querySelectorAll("button"))x.setAttribute("aria-pressed",x.dataset.t===cur);draw();});
+q.addEventListener("input",draw);draw();
+}
+</script>
+</body>
+</html>

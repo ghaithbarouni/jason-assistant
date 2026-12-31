@@ -1,0 +1,183 @@
+<title>Jason Wiring Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: single reading column; bench-sheet feel — PCB green accent, wire colours as semantic tokens */
+:root{
+  --bg:#f6f8f6; --surface:#ffffff; --fg:#17201b; --muted:#5b6b62; --line:#d6e0da;
+  --accent:#0f7a4a; --accent-soft:#e2f2ea;
+  --w-red:#c62828; --w-black:#2b2b2b; --w-yellow:#b58900; --w-blue:#1e63c7; --w-orange:#d9661f; --w-purple:#7b3fb0;
+  --warn-bg:#fff4e0; --warn-fg:#7a4a00; --ok:#1b7f45; --bad:#b3261e;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1512; --surface:#16201b; --fg:#e4ece7; --muted:#9aaba1; --line:#2a3832;
+  --accent:#4fd394; --accent-soft:#163428;
+  --w-red:#ff6b6b; --w-black:#c9c9c9; --w-yellow:#f2c94c; --w-blue:#6aa8ff; --w-orange:#ff9a52; --w-purple:#c49bff;
+  --warn-bg:#3a2c10; --warn-fg:#ffd58a; --ok:#5fd68f; --bad:#ff8a80; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1512; --surface:#16201b; --fg:#e4ece7; --muted:#9aaba1; --line:#2a3832;
+  --accent:#4fd394; --accent-soft:#163428;
+  --w-red:#ff6b6b; --w-black:#c9c9c9; --w-yellow:#f2c94c; --w-blue:#6aa8ff; --w-orange:#ff9a52; --w-purple:#c49bff;
+  --warn-bg:#3a2c10; --warn-fg:#ffd58a; --ok:#5fd68f; --bad:#ff8a80; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.6 var(--body)}
+main{max-width:860px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:36px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:2rem}
+h2{font-size:1.3rem;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:1rem}
+p{margin:0;max-width:68ch}
+section{display:grid;gap:14px;min-width:0}
+.eyebrow{font:500 .75rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.88em}
+.lede{color:var(--muted)}
+.status{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:500 .8rem var(--mono);padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
+.chip.ok{color:var(--ok);border-color:var(--ok)} .chip.bad{color:var(--bad);border-color:var(--bad)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:.9rem}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 .72rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+.wire{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.note{background:var(--warn-bg);color:var(--warn-fg);border-radius:8px;padding:12px 14px;font-size:.92rem}
+.note strong{font-weight:600}
+svg text{font-family:var(--mono)}
+pre{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;font:13px/1.55 var(--mono)}
+ol,ul{margin:0;padding-left:1.3em;display:grid;gap:6px;max-width:70ch}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;gap:8px;min-width:0}
+.card p{font-size:.9rem;color:var(--muted)}
+</style>
+
+<main>
+<header style="display:grid;gap:10px">
+  <span class="eyebrow">Nucleo-F439ZI · sensors-only bench setup</span>
+  <h1>Jason Wiring Guide</h1>
+  <p class="lede">Three sensors on the STM32, no actuators yet. The board's own LEDs stand in for the light (green LD1, PB0) and fan (blue LD2, PB7), so you can see every decision the LLM makes.</p>
+  <div class="status">
+    <span class="chip ok">Firmware built · 15.6 KB</span>
+    <span class="chip ok">Flashed · COM3 · telemetry 1 Hz</span>
+    <span class="chip ok">set / get / ping verified</span>
+    <span class="chip bad">DHT11: no response (dht_err 1)</span>
+  </div>
+</header>
+
+<section>
+  <h2>Connections</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Module pin</th><th>Wire</th><th>Nucleo header</th><th>MCU pin</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><b>DHT11</b> +/VCC</td><td><span class="wire" style="background:var(--w-red)"></span>red</td><td>3V3 (CN8)</td><td>—</td><td>3-pin module has its own pull-up</td></tr>
+      <tr><td><b>DHT11</b> OUT/DATA</td><td><span class="wire" style="background:var(--w-yellow)"></span>yellow</td><td>D8</td><td class="mono">PF12</td><td>Open-drain, bit-banged with TIM6 (1 µs)</td></tr>
+      <tr><td><b>DHT11</b> −/GND</td><td><span class="wire" style="background:var(--w-black)"></span>black</td><td>GND</td><td>—</td><td></td></tr>
+      <tr><td><b>MQ gas</b> VCC</td><td><span class="wire" style="background:var(--w-red)"></span>red</td><td>5V (CN8)</td><td>—</td><td>Heater needs 5 V (~150 mA)</td></tr>
+      <tr><td><b>MQ gas</b> A0</td><td><span class="wire" style="background:var(--w-orange)"></span>orange</td><td>via divider → CN10 pin 29 (Zio D32)</td><td class="mono">PA0 · ADC1_IN0</td><td><b>Must</b> go through the 10k/20k divider below</td></tr>
+      <tr><td><b>MQ gas</b> D0, GND</td><td><span class="wire" style="background:var(--w-black)"></span>black</td><td>GND · D0 unused</td><td>—</td><td></td></tr>
+      <tr><td><b>LDR</b> VCC</td><td><span class="wire" style="background:var(--w-red)"></span>red</td><td>3V3</td><td>—</td><td>3.3 V keeps the output in ADC range</td></tr>
+      <tr><td><b>LDR</b> A0</td><td><span class="wire" style="background:var(--w-blue)"></span>blue</td><td>A0</td><td class="mono">PA3 · ADC1_IN3</td><td>On the Nucleo-144, header A0 is PA3</td></tr>
+      <tr><td><b>LDR</b> D0, GND</td><td><span class="wire" style="background:var(--w-black)"></span>black</td><td>GND · D0 unused</td><td>—</td><td></td></tr>
+    </tbody>
+  </table></div>
+  <p class="lede" style="font-size:.88rem">PA0 is only on the Morpho/Zio connector, not the Arduino-style A0–A5 row. Check the silkscreen next to CN10 pin 29 on your board revision.</p>
+</section>
+
+<section>
+  <h2>Diagram</h2>
+  <div class="scroll" style="padding:8px">
+  <svg viewBox="0 0 820 400" width="100%" style="min-width:640px;display:block" role="img" aria-label="Wiring diagram: DHT11 to D8, MQ sensor through divider to PA0, LDR to A0">
+    <!-- board -->
+    <rect x="300" y="30" width="230" height="340" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+    <text x="415" y="58" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fg)">NUCLEO-F439ZI</text>
+    <text x="415" y="76" text-anchor="middle" font-size="11" fill="var(--muted)">ST-LINK USB → PC (COM3)</text>
+    <!-- pins left -->
+    <g font-size="12" fill="var(--fg)">
+      <circle cx="300" cy="120" r="5" fill="var(--surface)" stroke="var(--fg)"/><text x="312" y="124">3V3</text>
+      <circle cx="300" cy="160" r="5" fill="var(--surface)" stroke="var(--fg)"/><text x="312" y="164">D8 · PF12</text>
+      <circle cx="300" cy="200" r="5" fill="var(--surface)" stroke="var(--fg)"/><text x="312" y="204">GND</text>
+      <circle cx="300" cy="250" r="5" fill="var(--surface)" stroke="var(--fg)"/><text x="312" y="254">5V</text>
+      <circle cx="300" cy="300" r="5" fill="var(--surface)" stroke="var(--fg)"/><text x="312" y="304">PA0 · CN10-29</text>
+      <circle cx="530" cy="300" r="5" fill="var(--surface)" stroke="var(--fg)"/><text x="518" y="304" text-anchor="end">A0 · PA3</text>
+      <circle cx="530" cy="200" r="5" fill="var(--surface)" stroke="var(--fg)"/><text x="518" y="204" text-anchor="end">GND</text>
+      <circle cx="530" cy="120" r="5" fill="var(--surface)" stroke="var(--fg)"/><text x="518" y="124" text-anchor="end">3V3</text>
+    </g>
+    <!-- LEDs -->
+    <circle cx="380" cy="345" r="6" fill="var(--ok)"/><text x="392" y="349" font-size="11" fill="var(--muted)">LD1 light</text>
+    <circle cx="460" cy="345" r="6" fill="var(--w-blue)"/><text x="472" y="349" font-size="11" fill="var(--muted)">LD2 fan</text>
+
+    <!-- DHT11 -->
+    <rect x="30" y="100" width="120" height="120" rx="8" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5"/>
+    <text x="90" y="128" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">DHT11</text>
+    <text x="140" y="124" text-anchor="end" font-size="11" fill="var(--muted)">+</text>
+    <text x="140" y="164" text-anchor="end" font-size="11" fill="var(--muted)">OUT</text>
+    <text x="140" y="204" text-anchor="end" font-size="11" fill="var(--muted)">−</text>
+    <path d="M150 120 H295" stroke="var(--w-red)" stroke-width="3" fill="none"/>
+    <path d="M150 160 H295" stroke="var(--w-yellow)" stroke-width="3" fill="none"/>
+    <path d="M150 200 H295" stroke="var(--w-black)" stroke-width="3" fill="none"/>
+
+    <!-- MQ -->
+    <rect x="30" y="250" width="120" height="110" rx="8" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5"/>
+    <text x="90" y="278" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">MQ gas</text>
+    <text x="140" y="300" text-anchor="end" font-size="11" fill="var(--muted)">VCC</text>
+    <text x="140" y="330" text-anchor="end" font-size="11" fill="var(--muted)">A0</text>
+    <text x="140" y="352" text-anchor="end" font-size="11" fill="var(--muted)">GND</text>
+    <path d="M150 296 H185 V250 H295" stroke="var(--w-red)" stroke-width="3" fill="none"/>
+    <!-- divider -->
+    <path d="M150 326 H200" stroke="var(--w-orange)" stroke-width="3" fill="none"/>
+    <rect x="200" y="318" width="34" height="16" rx="2" fill="var(--surface)" stroke="var(--fg)"/>
+    <text x="217" y="312" text-anchor="middle" font-size="10" fill="var(--fg)">10k</text>
+    <path d="M234 326 H255 V300 H295" stroke="var(--w-orange)" stroke-width="3" fill="none"/>
+    <path d="M255 326 V346" stroke="var(--fg)" stroke-width="1.5"/>
+    <rect x="247" y="346" width="16" height="24" rx="2" fill="var(--surface)" stroke="var(--fg)"/>
+    <text x="270" y="362" font-size="10" fill="var(--fg)">20k</text>
+    <path d="M255 370 V382 M245 382 H265" stroke="var(--fg)" stroke-width="1.5"/>
+    <path d="M150 348 H170 V382 H245" stroke="var(--w-black)" stroke-width="3" fill="none"/>
+    <text x="215" y="396" text-anchor="middle" font-size="10" fill="var(--muted)">to GND</text>
+
+    <!-- LDR -->
+    <rect x="670" y="100" width="120" height="230" rx="8" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5"/>
+    <text x="730" y="128" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">LDR module</text>
+    <text x="680" y="124" font-size="11" fill="var(--muted)">VCC</text>
+    <text x="680" y="204" font-size="11" fill="var(--muted)">GND</text>
+    <text x="680" y="304" font-size="11" fill="var(--muted)">A0</text>
+    <path d="M535 120 H670" stroke="var(--w-red)" stroke-width="3" fill="none"/>
+    <path d="M535 200 H670" stroke="var(--w-black)" stroke-width="3" fill="none"/>
+    <path d="M535 300 H670" stroke="var(--w-blue)" stroke-width="3" fill="none"/>
+  </svg>
+  </div>
+  <div class="note"><strong>Don't skip the divider.</strong> Powered from 5 V, the MQ module's A0 can reach 5 V, and PA0 is not 5 V tolerant in analog mode. 10 kΩ from A0 to PA0 and 20 kΩ from PA0 to GND scales 5 V down to 3.33 V. Any 1:2 pair works (e.g. 4.7k/10k ≈ 3.4 V).</div>
+</section>
+
+<section>
+  <h2>Checking each sensor</h2>
+  <div class="cols">
+    <div class="card"><h3>DHT11</h3><p>Telemetry shows <code>dht_ok:1</code> and a real <code>t</code>/<code>h</code>. <code>dht_err</code>: 1 = no response (wiring or pin), 2 = bit timeout, 3 = checksum (noise or a long wire).</p></div>
+    <div class="card"><h3>MQ gas</h3><p>Raw <code>gas</code> 0–4095. Readings settle after a 2–3 min warm-up (24 h burn-in when new). Breathe on it or bring a lighter near it (gas only, unlit) and the value should rise.</p></div>
+    <div class="card"><h3>LDR</h3><p>Cover it with your hand and <code>ldr</code> should move a lot. If it drops when dark, run the host with <code>--ldr-inverted</code>.</p></div>
+  </div>
+  <p class="lede" style="font-size:.9rem">With nothing connected, the two ADC pins float and read about 1000–1200, which is what the board reports now.</p>
+</section>
+
+<section>
+  <h2>Build and flash</h2>
+  <p>The toolchain, ST HAL and CMSIS live in <code>firmware/tools</code>. Flashing copies the <code>.bin</code> onto the <span class="mono">NOD_F439ZI</span> USB drive the ST-LINK exposes, so no ST software is needed.</p>
+<pre>cd jason-assistant/firmware
+cmake -S . -B build -G Ninja
+cmake --build build
+python flash.py</pre>
+  <h3>On the Ubuntu laptop</h3>
+<pre>sudo apt install gcc-arm-none-eabi cmake ninja-build
+cmake -S . -B build -G Ninja &amp;&amp; cmake --build build &amp;&amp; python3 flash.py
+sudo usermod -aG dialout $USER     # serial access to /dev/ttyACM0, then log out/in</pre>
+  <p class="lede" style="font-size:.9rem">The same CMake files find the system compiler on Ubuntu, so <code>tools/xpack-*</code> isn't needed there. Copy <code>tools/stm32f4xx-hal-driver</code>, <code>tools/cmsis-device-f4</code> and <code>tools/CMSIS_5</code> along with the project.</p>
+</section>
+
+<section>
+  <h2>Serial protocol</h2>
+  <p>115200 8N1, one JSON object per line.</p>
+<pre>← {"type":"telemetry","t":23.0,"h":45,"gas":812,"ldr":2011,"light":0,"fan":0,"servo":90,"dht_ok":1,"dht_err":0,"ms":12021}
+→ {"cmd":"set","light":1}        LD1 (green) on
+→ {"cmd":"set","fan":1}          LD2 (blue) on
+→ {"cmd":"get"}   {"cmd":"ping"}</pre>
+</section>
+</main>

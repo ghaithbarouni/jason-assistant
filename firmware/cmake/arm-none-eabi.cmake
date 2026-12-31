@@ -1,0 +1,16 @@
+# Toolchain file for arm-none-eabi-gcc (Windows xPack in tools/, or system package on Ubuntu)
+set(CMAKE_SYSTEM_NAME Generic)
+set(CMAKE_SYSTEM_PROCESSOR arm)
+set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
+
+file(GLOB _xpack "${CMAKE_CURRENT_LIST_DIR}/../tools/xpack-arm-none-eabi-gcc-*/bin")
+find_program(ARM_GCC arm-none-eabi-gcc HINTS ${_xpack} REQUIRED)
+get_filename_component(_bin ${ARM_GCC} DIRECTORY)
+if(WIN32)
+  set(_ext ".exe")
+endif()
+
+set(CMAKE_C_COMPILER   ${_bin}/arm-none-eabi-gcc${_ext})
+set(CMAKE_ASM_COMPILER ${_bin}/arm-none-eabi-gcc${_ext})
+set(CMAKE_OBJCOPY      ${_bin}/arm-none-eabi-objcopy${_ext})
+set(CMAKE_SIZE         ${_bin}/arm-none-eabi-size${_ext})

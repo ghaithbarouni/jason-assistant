@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+host/.venv/
+.venv/
+
+# Personal / machine-specific runtime data (habit memory, bulb MAC, vector index)
+host/jason_data/
+host/eval_results.jsonl
+
+# Downloaded by setup.sh / setup.ps1 (large)
+host/voices/
+
+# Firmware build output and the Windows-only toolchain (setup docs explain how to get one)
+firmware/build/
+firmware/tools/xpack-arm-none-eabi-gcc-*/
+firmware/tools/dl/
+!firmware/backup/superloop/jason_fw.bin
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
